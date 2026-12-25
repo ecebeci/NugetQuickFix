@@ -1,5 +1,4 @@
 import * as vscode from "vscode";
-import axios from "axios";
 import * as path from "path";
 
 type Code = {
@@ -95,21 +94,23 @@ export class MissingNamespaceProvider implements vscode.CodeActionProvider
 
 export async function searchNugetPackages(
   query: string
-): Promise<NugetPackage[]>
+): Promise<NugetPackage[] | undefined>
 {
-  const response = await axios
-    .get(
+  try {
+    const response = await fetch(
       `https://azuresearch-usnc.nuget.org/query?q=${encodeURIComponent(query)}`
-    )
-    .catch((err) =>
-    {
-      vscode.window.showErrorMessage(
-        `Failed to search for packages: ${err.message}`
-      );
-      return undefined;
-    });
-
-  return response?.data.data.slice(0, 5);
+    );
+    if (!response.ok) {
+      throw new Error(`Request failed with status code ${response.status}`);
+    }
+    const body = (await response.json()) as { data: NugetPackage[] };
+    return body.data.slice(0, 5);
+  } catch (err) {
+    vscode.window.showErrorMessage(
+      `Failed to search for packages: ${(err as Error).message}`
+    );
+    return undefined;
+  }
 }
 
 export function installNugetPackage(packageName: string, projectPath: string)
