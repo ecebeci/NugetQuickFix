@@ -3,6 +3,7 @@
   "displayName": "NuGet QuickFix",
   "description": "Finds and installs missing NuGet packages for unresolved C# namespaces with a quick fix.",
   "publisher": "EmreCebeci",
+  "icon": "images/icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/ecebeci/NugetQuickFix"
